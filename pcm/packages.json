@@ -1,0 +1,44 @@
+{
+  "packages": [
+    {
+      "name": "KiBuzzard (York Formula Student)",
+      "description": "Silkscreen labels and connector pinout boxes, for internal use by York Formula Student.",
+      "description_full": "A fork of KiBuzzard by Greg Davill for the York Formula Student electronics team.\n\nMakes text labels and connector pinout boxes (a header bar plus a box for each pin) as silkscreen or copper footprints, with team presets, JLCPCB minimum-size checks and back-side support.\n\nUses Century Gothic, which is not included: it is loaded from your computer (it comes with Microsoft Office). See the GitHub page for details.",
+      "identifier": "com.github.F1nnV.kibuzzardyfs",
+      "type": "plugin",
+      "author": {
+        "name": "Greg Davill",
+        "contact": {
+          "web": "https://github.com/gregdavill/KiBuzzard"
+        }
+      },
+      "maintainer": {
+        "name": "York Formula Student",
+        "contact": {
+          "web": "https://github.com/F1nnV/kibuzzard-yfs"
+        }
+      },
+      "license": "MIT",
+      "resources": {
+        "homepage": "https://github.com/F1nnV/kibuzzard-yfs"
+      },
+      "tags": [
+        "label",
+        "silkscreen",
+        "connector",
+        "pinout"
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "status": "stable",
+          "kicad_version": "10.0",
+          "download_url": "https://github.com/F1nnV/kibuzzard-yfs/releases/download/v1.0.0/KiBuzzard-YFS-1.0.0.zip",
+          "download_sha256": "4bbc8e7c7f5ae1b422a90472daecadaa3587e164fd9c9f1fd5a108c81a652ae3",
+          "download_size": 2220210,
+          "install_size": 5758214
+        }
+      ]
+    }
+  ]
+}

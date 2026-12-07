@@ -12,38 +12,36 @@ and adds **connector boxes**: pinout labels with a header bar and a box for each
 
 You need **KiCad 10**. The steps are the same on macOS and Windows.
 
-**1. Remove any other KiBuzzard.** In KiCad, open **Plugin and Content Manager**. If
-KiBuzzard is listed under *Installed*, click **Uninstall**, then **Apply Pending
-Changes**. Quit KiCad.
+**1. Open the Plugin and Content Manager** from the KiCad main window.
 
-**2. Download this plugin.** On this page click the green **Code** button, then
-**Download ZIP**, and unzip it.
+**2. Remove the original KiBuzzard**, if you have it: on the **Installed** tab, click
+**Uninstall** next to KiBuzzard, then **Apply Pending Changes**.
 
-**3. Put it in KiCad's plugins folder.** Rename the unzipped folder to
-`com_github_gregdavill_KiBuzzard` and move it into:
+**3. Add our link.** Click **Manage...** (next to the repository list at the top),
+click **+**, paste this link and click **OK**:
 
-| | Folder |
-|---|---|
-| macOS | `Documents/KiCad/10.0/3rdparty/plugins/` (in your home folder) |
-| Windows | `Documents\KiCad\10.0\3rdparty\plugins\` |
-
-Create the `3rdparty` and `plugins` folders if they don't exist yet. The result should
-be `.../plugins/com_github_gregdavill_KiBuzzard/plugin.py`.
-
-**4. Start KiCad** and open a board in the PCB Editor. The KiBuzzard button is in the
-top toolbar. If it isn't there, go to **Tools > External Plugins > Refresh Plugins**.
-
-**Updating:** delete the `com_github_gregdavill_KiBuzzard` folder and repeat steps 2–4.
-Your personal presets are stored separately (in `Documents/KiCad/KiBuzzard/presets`),
-so updating doesn't touch them.
-
-**If you use git**, you can clone into the plugins folder instead of steps 2–3, and
-update later with `git pull` (macOS path shown; on Windows use the folder from the
-table above):
-
-```bash
-git clone https://github.com/F1nnV/kibuzzard-yfs.git ~/Documents/KiCad/10.0/3rdparty/plugins/com_github_gregdavill_KiBuzzard
 ```
+https://raw.githubusercontent.com/F1nnV/kibuzzard-yfs/main/pcm/repository.json
+```
+
+**4. Install.** Pick **York Formula Student KiCad plugins** in the repository list.
+On the **Plugins** tab, click **Install** next to **KiBuzzard (York Formula Student)**,
+then **Apply Pending Changes**.
+
+**5. Open a board in the PCB Editor.** The KiBuzzard button is in the top toolbar. If
+it isn't there, go to **Tools > External Plugins > Refresh Plugins**.
+
+**Updating:** new versions show up in the Plugin and Content Manager with an
+**Update** button. Your personal presets are stored separately (in
+`Documents/KiCad/KiBuzzard/presets`), so updating doesn't touch them.
+
+<details>
+<summary>Installing without the Plugin and Content Manager</summary>
+
+Download the latest `KiBuzzard-YFS-x.y.z.zip` from the
+[Releases](https://github.com/F1nnV/kibuzzard-yfs/releases) page. In the Plugin and
+Content Manager click **Install from File...** and choose the ZIP.
+</details>
 
 ## Installing Century Gothic
 

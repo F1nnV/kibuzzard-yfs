@@ -8,3 +8,4 @@ __pycache__/
 *[Gg]othic*.ttf
 *[Gg]othic*.otf
 *GOTHIC*.TTF
+dist/

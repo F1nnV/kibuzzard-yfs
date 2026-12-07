@@ -1,0 +1,16 @@
+{
+  "$schema": "https://go.kicad.org/pcm/schemas/v1#/definitions/Repository",
+  "name": "York Formula Student KiCad plugins",
+  "maintainer": {
+    "name": "York Formula Student",
+    "contact": {
+      "web": "https://github.com/F1nnV/kibuzzard-yfs"
+    }
+  },
+  "packages": {
+    "url": "https://raw.githubusercontent.com/F1nnV/kibuzzard-yfs/main/pcm/packages.json",
+    "sha256": "ca9b5e696c9dcec0ae90c4ff8e63f4be1c3b456843654c2f02abab28a88dfb4d",
+    "update_time_utc": "2026-12-07 08:25:32",
+    "update_timestamp": 1796631932
+  }
+}
