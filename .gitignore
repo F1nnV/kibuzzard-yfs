@@ -1,0 +1,10 @@
+kibuzzard.log
+config.json
+__pycache__/
+*.pyc
+.DS_Store
+
+# Century Gothic is commercial: never commit it (it is loaded from the computer)
+*[Gg]othic*.ttf
+*[Gg]othic*.otf
+*GOTHIC*.TTF
