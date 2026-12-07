@@ -1,7 +1,6 @@
 # KiBuzzard (YFS fork)
 
-**For internal use by the York Formula Student electronics team.** Others are welcome
-to look, but this version is set up for our boards and isn't supported.
+KiBuzzard adapted for York Formula Student.
 
 Our copy of [KiBuzzard](https://github.com/gregdavill/KiBuzzard) by Greg Davill
 (MIT licence, see [LICENSE](LICENSE)), which builds on SparkFun's
