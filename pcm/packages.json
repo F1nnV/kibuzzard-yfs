@@ -30,13 +30,13 @@
       ],
       "versions": [
         {
-          "version": "1.0.0",
+          "version": "1.0.1",
           "status": "stable",
           "kicad_version": "10.0",
-          "download_url": "https://github.com/F1nnV/kibuzzard-yfs/releases/download/v1.0.0/KiBuzzard-YFS-1.0.0.zip",
-          "download_sha256": "4bbc8e7c7f5ae1b422a90472daecadaa3587e164fd9c9f1fd5a108c81a652ae3",
-          "download_size": 2220210,
-          "install_size": 5758214
+          "download_url": "https://github.com/F1nnV/kibuzzard-yfs/releases/download/v1.0.1/KiBuzzard-YFS-1.0.1.zip",
+          "download_sha256": "087d2641b628006c0798cb315c7b48b4417cfa4858a58340d009e5064c110489",
+          "download_size": 2221417,
+          "install_size": 5759869
         }
       ]
     }
