@@ -9,8 +9,8 @@
   },
   "packages": {
     "url": "https://raw.githubusercontent.com/F1nnV/kibuzzard-yfs/main/pcm/packages.json",
-    "sha256": "51e72db873e580d5fc0bee0489186b1c253ff08e28571e9b1af1925ee908e378",
-    "update_time_utc": "2026-12-08 10:07:10",
-    "update_timestamp": 1796724430
+    "sha256": "7099c89cda9072808a084bbf1c2165f41eac17e814539243ac4b12fa33d39b99",
+    "update_time_utc": "2026-12-08 10:44:58",
+    "update_timestamp": 1796726698
   }
 }
