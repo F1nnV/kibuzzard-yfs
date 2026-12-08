@@ -104,6 +104,7 @@ class ConnectorMixin(object):
 
         self.connector_result = None
         self._grid_live = None
+        self._grid_edit_rc = None
         self._presets = []
 
         # --- Type + preset row --------------------------------------------
@@ -268,6 +269,7 @@ class ConnectorMixin(object):
         self.m_cbAdvanced.Bind(wx.EVT_CHECKBOX, lambda e: self.ApplyMode())
         self.m_cbJlc.Bind(wx.EVT_BUTTON, self._OnJlcMinimums)
         self.m_cbGrid.Bind(wx.grid.EVT_GRID_EDITOR_CREATED, self._OnGridEditorCreated)
+        self.m_cbGrid.Bind(wx.grid.EVT_GRID_EDITOR_SHOWN, self._OnGridEditorShown)
         self.m_cbGrid.Bind(wx.grid.EVT_GRID_EDITOR_HIDDEN, self._OnGridEditorHidden)
         self.Bind(wx.EVT_CHAR_HOOK, self._OnUndoKey)
 
@@ -365,6 +367,7 @@ class ConnectorMixin(object):
                 p['cells'] = (cur['cells'] + [''] * n)[:n]
         self._typed_text = {}
         self._grid_live = None
+        self._grid_edit_rc = None
         self.m_cbHeader.ChangeValue(self._to_ui(p['header']))
         self.m_cbHeaderStyle.SetSelection([s[0] for s in HEADER_STYLES].index(p['header_style'])
                                           if p['header_style'] in dict(HEADER_STYLES) else 0)
@@ -506,11 +509,20 @@ class ConnectorMixin(object):
         self.ReGenerateConnector()
 
     # ------------------------------------------------------------ grid live edit
+    def _OnGridEditorShown(self, event):
+        self._grid_edit_rc = (event.GetRow(), event.GetCol())
+        event.Skip()
+
     def _OnGridEditorCreated(self, event):
-        r, c = event.GetRow(), event.GetCol()
+        # wx.grid.Grid reuses one editor control across cells, so this event only
+        # fires on the first cell edited; look up the active cell when text changes.
+        self._grid_edit_rc = (event.GetRow(), event.GetCol())
         ctrl = event.GetControl()
 
-        def on_text(e, rc=(r, c)):
+        def on_text(e):
+            rc = self._grid_edit_rc
+            if rc is None:
+                rc = (self.m_cbGrid.GetGridCursorRow(), self.m_cbGrid.GetGridCursorCol())
             self._grid_live = (rc, e.GetString())
             e.Skip()
         if ctrl is not None:
@@ -519,6 +531,7 @@ class ConnectorMixin(object):
 
     def _OnGridEditorHidden(self, event):
         self._grid_live = None
+        self._grid_edit_rc = None
         event.Skip()
 
     # ------------------------------------------------------------ mode

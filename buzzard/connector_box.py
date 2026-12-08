@@ -225,10 +225,7 @@ class ConnectorBox(object):
         X = (cx - self._ox) * UNITS_PER_MM
         Y = (cy - self._oy) * UNITS_PER_MM
         # (u, v) text frame -> box: x = X + s*(v - vc), y = Y - s*u
-        # svg2mod's Matrix.xscale() divides by the cos term, so a pure 90 deg
-        # rotation crashes it; an epsilon keeps it happy (error ~1e-12 mm).
-        eps = s * 1e-9
-        t.matrix = svg.Matrix([eps, -s, s, eps, X - s * vc, Y])
+        t.matrix = svg.Matrix([0.0, -s, s, 0.0, X - s * vc, Y])
         t.convert_to_path()
         return t.paths
 

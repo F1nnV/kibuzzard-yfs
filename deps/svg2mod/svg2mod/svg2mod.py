@@ -220,55 +220,47 @@ class PolygonSegment:
         within any hole.
         '''
 
+        tol = 1e-6
         highest_point = max(hole.points, key=lambda v: v.y)
-        vertical_line = LineSegment(highest_point, svg.Point(highest_point.x, self.bbox[1].y+1))
 
-        intersections = {self: self.intersects(vertical_line, False, count_intersections=True, get_points=True)}
-        for _,h,__ in other_insertions:
-            if h.bbox[0].x < highest_point.x and h.bbox[1].x > highest_point.x:
-                intersections[h] = h.intersects(vertical_line, False, count_intersections=True, get_points=True)
+        def ray_hits(poly):
+            hits = []
+            pts = poly.points
+            for i in range(len(pts) - 1):
+                p, q = pts[i], pts[i + 1]
+                lo_x, hi_x = (p.x, q.x) if p.x <= q.x else (q.x, p.x)
+                if lo_x - tol <= highest_point.x <= hi_x + tol:
+                    if abs(p.x - q.x) <= tol:
+                        top, bot = (p, q) if p.y <= q.y else (q, p)
+                        if bot.y >= highest_point.y - tol:
+                            pnt = top if top.y >= highest_point.y - tol else svg.Point(highest_point.x, highest_point.y)
+                            hits.append((i, (p, q), pnt))
+                    else:
+                        x = min(max(highest_point.x, lo_x), hi_x)
+                        pnt = LineSegment.vertical_intersection(p, q, x)
+                        if pnt.y >= highest_point.y - tol:
+                            hits.append((i, (p, q), pnt))
+            return hits
 
-        best = [self, intersections[self][0]]
-        best.append(LineSegment.vertical_intersection(best[1][0], best[1][1], highest_point.x))
-        for path in intersections:
-            for p,q in intersections[path]:
-                pnt = LineSegment.vertical_intersection(p, q, highest_point.x)
-                if pnt.y < best[2].y:
-                    best = [path, (p,q), pnt]
+        candidates = [(self, i, seg, pnt) for i, seg, pnt in ray_hits(self)]
+        for _, h, __ in other_insertions:
+            if h.bbox[0].x - tol <= highest_point.x <= h.bbox[1].x + tol:
+                for i, seg, pnt in ray_hits(h):
+                    candidates.append((h, i, seg, pnt))
 
-        if best[2] != best[1][0] and best[2] != best[1][1]:
-            p = best[0].points.index(best[1][0])
-            p_cnt = best[0].points.count(best[1][0])
+        best_path, seg_idx, best_seg, best_pnt = min(candidates, key=lambda c: c[3].y)
 
-            q = best[0].points.index(best[1][1])
-            q_cnt = best[0].points.count(best[1][1])
+        if abs(best_pnt.x - best_seg[0].x) <= tol and abs(best_pnt.y - best_seg[0].y) <= tol:
+            best_pnt = best_seg[0]
+        elif abs(best_pnt.x - best_seg[1].x) <= tol and abs(best_pnt.y - best_seg[1].y) <= tol:
+            best_pnt = best_seg[1]
 
-            best_len = len(best[0].points)
+        if best_pnt != best_seg[0] and best_pnt != best_seg[1]:
+            best_path._set_points(
+                best_path.points[:seg_idx + 1] + [best_pnt] + best_path.points[seg_idx + 1:]
+            )
 
-            tried = [[p],[q]]
-            # The same point can be present multiple times without being part of the
-            # desired segment. The points are also not next to each other.
-            while (
-               (p_cnt > 1 or q_cnt > 1) and
-               (p + 1)%best_len != q and
-               (p - 1)%best_len != q
-            ):
-                if len(tried[0]) < p_cnt:
-                    p = best[0].points.index(best[1][0], p+1)
-                    tried[0].append(p)
-                elif len(tried[1]) < q_cnt:
-                    p = tried[0][0]
-                    tried[0] = [p]
-                    q = best[0].points.index(best[1][1], q+1)
-                    tried[1].append(q)
-                else:
-                    logger.error("Unable to find segment for inlining.")
-                    break
-
-            ip = p if p < q else q
-            best[0]._set_points(best[0].points[:ip+1] + [best[2]] + best[0].points[ip+1:])
-
-        return (best[2], hole, highest_point)
+        return (best_pnt, hole, highest_point)
 
     #------------------------------------------------------------------------
 

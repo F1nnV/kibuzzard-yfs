@@ -452,10 +452,12 @@ class Matrix:
 
     def xscale(self):
         '''Return the rotated x scalar value'''
-        return self.vect[0]/abs(self.vect[0]) * math.sqrt(self.vect[0]**2 + self.vect[2]**2)
+        sign = -1 if self.vect[0] < 0 else 1
+        return sign * math.sqrt(self.vect[0]**2 + self.vect[2]**2)
     def yscale(self):
-        '''Return the rotated x scalar value'''
-        return self.vect[3]/abs(self.vect[3]) * math.sqrt(self.vect[1]**2 + self.vect[3]**2)
+        '''Return the rotated y scalar value'''
+        sign = -1 if self.vect[3] < 0 else 1
+        return sign * math.sqrt(self.vect[1]**2 + self.vect[3]**2)
     def rot(self):
         '''Return the angle of rotation from the matrix.
 
