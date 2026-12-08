@@ -138,8 +138,32 @@ class Dialog(ConnectorMixin, dialog_text_base.DIALOG_TEXT_BASE):
         e.Skip()
 
 
+    def _read_config_file(self):
+        paths = [self.config_file]
+        legacy = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), 'config.json')
+        if legacy != self.config_file:
+            paths.append(legacy)
+        for path in paths:
+            try:
+                with open(path, 'r') as cf:
+                    data = json.load(cf)
+                if isinstance(data, dict):
+                    return data
+            except Exception:
+                continue
+        return {}
+
     def loadConfig(self):
-        # check if we have a footprint we can load value from first
+        # Load last session's saved config first so both Label and Connector
+        # tabs always start from your last-used settings.
+        saved = self._read_config_file()
+        params = dict(self.config_defaults)
+        params.update(saved)
+        # Clear text between uses
+        params['MultiLineText'] = ''
+
+        # If a single KiBuzzard footprint is selected, overlay its settings on
+        # top of the saved config (preserving the other mode's saved settings).
         try:
             import pcbnew
             b = pcbnew.GetBoard()
@@ -151,10 +175,20 @@ class Dialog(ConnectorMixin, dialog_text_base.DIALOG_TEXT_BASE):
                     if param_str.startswith("kb_params="):
                         encoded_str = param_str[10:]
                         json_str = base64.b64decode(encoded_str).decode('utf-8')
-                        params = json.loads(json_str)
+                        fp_params = json.loads(json_str)
+                        fp_mode = fp_params.get('Mode', MODE_LABEL)
+                        params['Mode'] = fp_mode
+                        if fp_mode == MODE_CONNECTOR:
+                            if isinstance(fp_params.get('Connector'), dict):
+                                params['Connector'] = fp_params['Connector']
+                            if 'ConnectorAdvanced' in fp_params:
+                                params['ConnectorAdvanced'] = fp_params['ConnectorAdvanced']
+                        else:
+                            for k in self.config_defaults.keys():
+                                if k in fp_params:
+                                    params[k] = fp_params[k]
                         self.LoadSettings(params)
                         self.updateFootprint = f
-
                         return
                 
         except ImportError:
@@ -163,26 +197,28 @@ class Dialog(ConnectorMixin, dialog_text_base.DIALOG_TEXT_BASE):
             import traceback
             wx.LogError(traceback.format_exc())
 
-        # else load up last sessions config
-        # (copy, so we don't mutate the class-level defaults)
-        params = dict(self.config_defaults)
-        try:
-            with open(self.config_file, 'r') as cf:
-                json_params = json.load(cf)
-            params.update(json_params)
-
-            # Clear text between uses
-            params['MultiLineText'] = '' 
-        except Exception as e:
-            # Don't throw exception if we can't load previous config
-            pass
-
         self.LoadSettings(params)
 
     def saveConfig(self):
         try:
+            # Merge into existing config so using one mode (or editing an old
+            # footprint in the other mode) never overwrites the other mode's
+            # last-used settings.
+            data = self._read_config_file()
+            cur = self.CurrentSettings()
+            data['Mode'] = cur['Mode']
+            if self.IsConnectorMode():
+                data['Connector'] = cur['Connector']
+                data['ConnectorAdvanced'] = cur['ConnectorAdvanced']
+            else:
+                for k in self.config_defaults.keys():
+                    if k in cur:
+                        data[k] = cur[k]
+            parent = os.path.dirname(self.config_file)
+            if parent:
+                os.makedirs(parent, exist_ok=True)
             with open(self.config_file, 'w') as cf:
-                json.dump(self.CurrentSettings(), cf, indent=2)
+                json.dump(data, cf, indent=2)
         except Exception as e:
             # Don't throw exception if we can't save previous config
             pass
@@ -203,7 +239,12 @@ class Dialog(ConnectorMixin, dialog_text_base.DIALOG_TEXT_BASE):
 
             try:
                 obj = getattr(self, "m_{}".format(key))
-                if hasattr(obj, "SetValue"):
+                if key in self._NUMERIC_CTRLS:
+                    obj.SetValue(float(value))
+                elif isinstance(obj, (wx.Choice, wx.ComboBox)):
+                    if not obj.SetStringSelection(str(value)) and hasattr(obj, "SetValue"):
+                        obj.SetValue(str(value))
+                elif hasattr(obj, "SetValue"):
                     obj.SetValue(value)
                 elif hasattr(obj, "SetStringSelection"):
                     obj.SetStringSelection(value)

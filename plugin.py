@@ -28,7 +28,11 @@ class KiBuzzardPlugin(pcbnew.ActionPlugin, object):
     def __init__(self):
         super(KiBuzzardPlugin, self).__init__()
 
-        self.config_file = os.path.join(os.path.dirname(__file__), 'config.json')
+        # Store user config alongside personal presets so PCM plugin updates
+        # don't wipe saved settings.
+        self.config_file = os.path.join(
+            os.path.expanduser('~'), 'Documents', 'KiCad', 'KiBuzzard', 'config.json'
+        )
         self.InitLogger()
         self.logger = logging.getLogger(__name__)
 
