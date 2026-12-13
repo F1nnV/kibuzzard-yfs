@@ -75,8 +75,14 @@ def icon_64():
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         with open(tmp, 'rb') as f:
             return f.read()
-    with open(src, 'rb') as f:      # elsewhere: use the original size
-        return f.read()
+    try:                            # elsewhere: scale with Pillow if it's installed
+        from PIL import Image
+        Image.open(src).resize((64, 64), Image.LANCZOS).save(tmp)
+        with open(tmp, 'rb') as f:
+            return f.read()
+    except ImportError:
+        with open(src, 'rb') as f:  # no Pillow: use the original size
+            return f.read()
 
 
 def main():
