@@ -3,6 +3,7 @@ import sys
 import time
 import tempfile
 import logging
+import logging.handlers
 import wx
 import wx.aui
 from wx import FileConfig
@@ -13,6 +14,8 @@ import json
 from .dialog import Dialog
 
 from .buzzard.buzzard import Buzzard
+
+LOGGER_NAME = 'kibuzzard'
 
 
 def flip_footprint(fp, pos):
@@ -34,7 +37,7 @@ class KiBuzzardPlugin(pcbnew.ActionPlugin, object):
             os.path.expanduser('~'), 'Documents', 'KiCad', 'KiBuzzard', 'config.json'
         )
         self.InitLogger()
-        self.logger = logging.getLogger(__name__)
+        self.logger = logging.getLogger(LOGGER_NAME)
 
         self.name = "Create Labels"
         self.category = "Modify PCB"
@@ -166,49 +169,42 @@ class KiBuzzardPlugin(pcbnew.ActionPlugin, object):
                 else:
                     self.logger.log(logging.ERROR, "Version check failed \"{}\" not in version list".format(self.kicad_build_version))
         finally:
+            # A pending preview timer firing on a destroyed dialog crashes KiCad
+            dlg.timer.Stop()
             dlg.Destroy()
                         
                     
     def InitLogger(self):
-        root = logging.getLogger()
-        root.setLevel(logging.DEBUG)
+        """Log to <Documents>/KiCad/KiBuzzard/kibuzzard.log.
 
-        # Log to stderr (may be None on Windows when no console is attached)
-        handler1 = None
-        if sys.stderr is not None:
-            handler1 = logging.StreamHandler(sys.stderr)
-            handler1.setLevel(logging.DEBUG)
+        Only KiBuzzard's own logger is configured. The root logger and stderr
+        are left alone: KiCad shares one Python interpreter between all
+        plugins, and its stderr can be a wx console that crashes when written
+        to from another thread. The log file is kept out of the plugin folder
+        so the Plugin and Content Manager can update or remove the plugin
+        (an open file there blocks it on Windows), and handlers are only added
+        once, because KiCad re-imports plugins on every refresh.
+        """
+        logger = logging.getLogger(LOGGER_NAME)
+        logger.propagate = False
+        if getattr(logger, '_kibuzzard_configured', False):
+            return
+        logger.setLevel(logging.DEBUG)
+        logger._kibuzzard_configured = True
 
-        log_path = os.path.dirname(__file__)
-        log_file = os.path.join(log_path, "kibuzzard.log")
-
-        # and to our error file
-        # Check logging file permissions, if fails, move log file to tmp folder
-        handler2 = None
-        try:
-            handler2 = logging.FileHandler(log_file)
-        except PermissionError:
-            log_path = os.path.join(tempfile.mkdtemp()) 
-            try: # Use try/except here because python 2.7 doesn't support exist_ok
-                os.makedirs(log_path)
-
-            except OSError:
-                pass
-            log_file = os.path.join(log_path, "kibuzzard.log")
-            handler2 = logging.FileHandler(log_file)
-
-            # Also move config file
-            self.config_file = os.path.join(log_path, 'config.json')
-        
-        handler2.setLevel(logging.DEBUG)
-        formatter = logging.Formatter(
-            "%(asctime)s %(name)s %(lineno)d:%(message)s", datefmt="%m-%d %H:%M:%S"
-        )
-        if handler1 is not None:
-            handler1.setFormatter(formatter)
-            root.addHandler(handler1)
-        handler2.setFormatter(formatter)
-        root.addHandler(handler2)
-       
-
-    
+        handler = None
+        for log_dir in (os.path.dirname(self.config_file), tempfile.gettempdir()):
+            try:
+                os.makedirs(log_dir, exist_ok=True)
+                handler = logging.handlers.RotatingFileHandler(
+                    os.path.join(log_dir, 'kibuzzard.log'),
+                    maxBytes=512 * 1024, backupCount=1, encoding='utf-8', delay=True)
+                break
+            except Exception:
+                continue
+        if handler is None:
+            logger.addHandler(logging.NullHandler())
+            return
+        handler.setFormatter(logging.Formatter(
+            "%(asctime)s %(name)s %(lineno)d:%(message)s", datefmt="%m-%d %H:%M:%S"))
+        logger.addHandler(handler)
